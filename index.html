@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MilihAI — Bantu kamu memilih AI yang tepat</title>
+<meta name="description" content="Bingung milih AI? Jawab 5 pertanyaan, temukan AI yang tepat untuk kebutuhan mengajarmu. Dikurasi dari pengalaman melatih ribuan guru Indonesia.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#000000;
+    --paper:#FFFFFF;
+    --cyan:#00E5FF;
+    --gray:#6E6E6E;
+    --mist:#F4F4F4;
+    --line:#E4E4E4;
+    --mono:'JetBrains Mono',ui-monospace,'Cascadia Mono','Courier New',monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  button{font-family:inherit;cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:600px;margin:0 auto;padding:0 22px}
+  .mono{font-family:var(--mono)}
+  .dot{color:var(--cyan)}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:4px}
+
+  /* ---------- HERO ---------- */
+  .hero{background:var(--ink);color:var(--paper);min-height:88svh;display:flex;flex-direction:column}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;max-width:none;width:100%}
+  .brand{font-family:var(--mono);font-weight:700;font-size:1.05rem;letter-spacing:-.02em}
+  .topbar a{font-family:var(--mono);font-size:.78rem;color:var(--paper);opacity:.65;text-decoration:none}
+  .topbar a:hover{opacity:1}
+  .hero-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:48px 0 64px}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:22px}
+  .hero h1{font-family:var(--mono);font-weight:700;font-size:clamp(2.5rem,9vw,3.9rem);letter-spacing:-.04em;line-height:1.05}
+  .cursor{display:inline-block;width:.52em;height:.14em;background:var(--cyan);margin-left:.08em;vertical-align:baseline;animation:blink 1.1s steps(1) infinite;border-radius:2px}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.cursor{animation:none}}
+  .hero p.lede{font-size:1.06rem;color:#B9B9B9;margin:22px 0 40px;max-width:32ch}
+  .hero p.lede strong{color:var(--paper);font-weight:600}
+  .btn-start{display:inline-flex;align-items:center;gap:12px;background:var(--cyan);color:var(--ink);border:none;font-family:var(--mono);font-weight:700;font-size:1rem;padding:18px 28px;border-radius:14px;width:fit-content;transition:transform .12s ease}
+  .btn-start:hover{transform:translateY(-2px)}
+  .btn-start:active{transform:translateY(0)}
+  .hero-note{font-family:var(--mono);font-size:.72rem;color:#8A8A8A;margin-top:18px}
+
+  /* ---------- QUIZ ---------- */
+  .quiz{display:none;min-height:92svh;padding:34px 0 60px}
+  .quiz.active{display:block}
+  .progress{display:flex;gap:10px;margin-bottom:8px}
+  .p-dot{width:12px;height:12px;border-radius:50%;background:var(--line);transition:background .2s}
+  .p-dot.done{background:var(--cyan)}
+  .q-count{font-family:var(--mono);font-size:.74rem;color:var(--gray);margin:18px 0 10px;letter-spacing:.1em;text-transform:uppercase}
+  .q-title{font-size:1.5rem;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin-bottom:26px}
+  .opts{display:flex;flex-direction:column;gap:12px}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:17px 18px;font-size:1rem;font-weight:500;color:var(--ink);transition:border-color .12s,background .12s}
+  .opt:hover{border-color:var(--ink)}
+  .opt .key{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--gray);border:1.5px solid var(--line);border-radius:7px;padding:3px 8px;flex-shrink:0}
+  .opt:hover .key{border-color:var(--ink);color:var(--ink)}
+  .q-back{background:none;border:none;font-family:var(--mono);font-size:.8rem;color:var(--gray);margin-top:26px;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+  .q-back:hover{color:var(--ink)}
+
+  /* ---------- FORM PENDAFTARAN ---------- */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-bottom:7px}
+  .field input{width:100%;border:2px solid var(--line);border-radius:12px;padding:15px 16px;font-size:1rem;font-family:var(--sans);color:var(--ink);background:var(--paper)}
+  .field input:focus{outline:none;border-color:var(--ink)}
+  .field input.err{border-color:#D64545}
+  .f-err{color:#D64545;font-size:.8rem;margin-top:5px;display:none}
+  .f-err.show{display:block}
+  .btn-next{display:inline-flex;align-items:center;gap:10px;background:var(--cyan);color:var(--ink);border:none;font-family:var(--mono);font-weight:700;font-size:.95rem;padding:16px 26px;border-radius:13px;margin-top:8px}
+  .btn-next:hover{transform:translateY(-2px)}
+  .consent{font-size:.78rem;color:var(--gray);margin-top:16px;line-height:1.5}
+
+  /* ---------- RESULT ---------- */
+  .result{display:none;padding:40px 0 30px}
+  .result.active{display:block}
+  .r-eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);margin-bottom:10px}
+  .r-title{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+  .r-sub{color:var(--gray);font-size:.96rem;margin-bottom:28px}
+  .card{border:2px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;position:relative}
+  .card.top{border-color:var(--ink);box-shadow:6px 6px 0 var(--cyan)}
+  .rank{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .rank .r-d{width:9px;height:9px;border-radius:50%;background:var(--cyan);display:inline-block}
+  .card h3{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{font-family:var(--mono);font-size:.66rem;font-weight:700;background:var(--ink);color:var(--paper);border-radius:6px;padding:3px 8px;letter-spacing:.04em}
+  .card p.desc{margin:10px 0 14px;color:#333;font-size:.96rem}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .tag{font-family:var(--mono);font-size:.68rem;background:var(--mist);border-radius:7px;padding:4px 9px;color:#444}
+  .tag.warn{background:#FFF3D6;color:#7A5B00}
+  .card a.go{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--cyan);padding-bottom:2px}
+  .card a.go:hover{border-bottom-width:3px}
+  .r-empty{border:2px dashed var(--line);border-radius:18px;padding:22px;color:var(--gray);font-size:.95rem;margin-bottom:16px}
+  .wise{background:var(--mist);border-radius:18px;padding:20px 22px;margin:26px 0 14px;font-size:.9rem;color:#333}
+  .wise strong{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:8px;color:var(--ink)}
+  .cta{background:var(--ink);color:var(--paper);border-radius:18px;padding:24px 22px;margin-bottom:16px}
+  .cta p{font-size:.95rem;color:#C9C9C9;margin:6px 0 16px}
+  .cta strong{color:var(--paper)}
+  .cta a{display:inline-block;background:var(--cyan);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:.86rem;text-decoration:none;padding:12px 20px;border-radius:11px}
+  .r-again{background:none;border:2px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:.82rem;font-weight:700;padding:13px 20px;margin-top:6px;color:var(--ink)}
+  .r-again:hover{border-color:var(--ink)}
+
+  /* ---------- TENTANG ---------- */
+  .about{border-top:2px solid var(--ink);margin-top:56px;padding:44px 0 30px}
+  .about .inner{display:flex;gap:18px;align-items:flex-start}
+  .about img{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0;border:3px solid var(--ink)}
+  .about h4{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);margin-bottom:6px}
+  .about p{font-size:.92rem;color:#333}
+  .about p b{color:var(--ink)}
+  .foot{font-family:var(--mono);font-size:.68rem;color:var(--gray);padding:26px 0 34px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .foot a{color:var(--gray)}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="hero">
+  <div class="topbar">
+    <div class="brand">milih<span class="dot">.</span>Ai</div>
+    <a href="#tentang">tentang</a>
+  </div>
+  <div class="wrap hero-body">
+    <div class="eyebrow">untuk guru indonesia</div>
+    <h1>Bingung<br>milih AI<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="lede">Alat AI itu banyak. Yang cocok untuk kebutuhanmu <strong>cuma beberapa</strong>.<br><br>Kamu hanya perlu menjawab 5 pertanyaan untuk tahu alat AI yang cocok.</p>
+    <button class="btn-start" onclick="startQuiz()">Mulai — 5 Pertanyaan <span aria-hidden="true">→</span></button>
+    <div class="hero-note">± 1 menit &nbsp;·&nbsp; gratis &nbsp;·&nbsp; berbasis data lapangan ribuan sesi training</div>
+  </div>
+</header>
+
+<!-- ================= QUIZ ================= -->
+<main class="quiz wrap" id="quiz" aria-live="polite"></main>
+
+<!-- ================= RESULT ================= -->
+<section class="result wrap" id="result" aria-live="polite"></section>
+
+<!-- ================= TENTANG ================= -->
+<section class="wrap about" id="tentang">
+  <div class="inner">
+    <img src="zul.jpg" alt="Foto Zul Ashary">
+    <div>
+      <h4>Siapa di balik MilihAI</h4>
+      <p>Dikurasi oleh <b>Zul Ashary</b> — trainer AI yang telah menemui ribuan guru di puluhan kota Indonesia. Rekomendasi di sini lahir dari pertanyaan nyata di ruang kelas, bukan dari daftar tren.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap foot">
+  <span>© 2026 MilihAI</span>
+  <a href="https://instagram.com/milihai.id" target="_blank" rel="noopener">@milihai.id</a>
+</footer>
+
+<script>
+/* ============================================================
+   DATA TOOLS — sumber: Template Kurasi AI Tools Guru (36 tools)
+   cat: soal | bahan | media | admin | koreksi
+   jenjang: PAUD, SD, SMP, SMA  (SMA mencakup SMK)
+   sulit: 1=Pemula 2=Menengah 3=Mahir
+   bi: 2=Penuh 1=Sebagian | hp: true/false | lokal: true/false
+   ============================================================ */
+const TOOLS=[
+{n:"GuruLab",d:"Menyusun RPP berbasis Taksonomi Bloom, narasi rapor, dan modul ajar dalam hitungan menit. Dipakai 15.000+ guru Indonesia.",c:["bahan","admin"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:true,u:"https://gurulab.site",note:""},
+{n:"AI Guru Indonesia",d:"Generator RPP Kurikulum Merdeka dan komunikasi orang tua otomatis.",c:["bahan","soal"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:true,u:"https://aiguruindonesia.com",note:""},
+{n:"Modulai",d:"Sekali klik: Modul Ajar, presentasi, dan LKPD dihasilkan serentak.",c:["bahan","media"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:true,u:"https://modulai.id",note:"Gratis 3x generate, lalu biaya mikro < Rp1.000"},
+{n:"SobatGuru",d:"Asisten administrasi: Silabus, Prota, Promes, RPP, hingga surat resmi sekolah.",c:["admin","bahan"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:true,u:"https://sobatguru.id",note:""},
+{n:"Digital Education",d:"Perangkat guru tanpa login: acak kelompok, jadwal otomatis, generator soal dan RPP.",c:["admin","soal"],j:["SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:true,u:"https://digitaleducation.id",note:"Fitur inti gratis tanpa perlu login"},
+{n:"Asistenguru.id",d:"Platform AI dari BRIN untuk perencanaan pembelajaran dan pelaporan asesmen guru PAUD.",c:["admin","bahan"],j:["PAUD"],h:"Gratis",s:2,bi:2,hp:true,l:true,u:"https://asistenguru.id",note:"Khusus PAUD/TK — inisiatif pemerintah"},
+{n:"TeachAI",d:"Aplikasi Android serbaguna: RPP lintas disiplin, pemilih nama acak, observasi perilaku TK.",c:["bahan","admin"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:true,u:"https://play.google.com/store/apps/details?id=com.littlecrabapp.teachai",note:"Aplikasi Android"},
+{n:"ChatGPT",d:"Curah gagasan ide mengajar dan elaborasi kerangka materi mentah.",c:["bahan"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:2,bi:2,hp:true,l:false,u:"https://chatgpt.com",note:""},
+{n:"Gemini",d:"Asisten riset real-time, terhubung langsung ke ekosistem Google Workspace.",c:["bahan","admin"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:false,u:"https://gemini.google.com",note:""},
+{n:"Claude",d:"AI analitis untuk memahami dokumen panjang seperti panduan kurikulum PDF.",c:["bahan","soal"],j:["SMP","SMA"],h:"Freemium",s:2,bi:1,hp:true,l:false,u:"https://claude.ai",note:""},
+{n:"Microsoft Copilot",d:"Ringkasan dokumen, draf materi, plus pembuatan gambar pendukung.",c:["bahan","media"],j:["PAUD","SD","SMP","SMA"],h:"Gratis",s:1,bi:2,hp:true,l:false,u:"https://copilot.microsoft.com",note:""},
+{n:"Perplexity AI",d:"Mesin pencari AI dengan sitasi akademis untuk bahan ajar berlandaskan referensi.",c:["bahan"],j:["SMA"],h:"Freemium",s:2,bi:1,hp:true,l:false,u:"https://perplexity.ai",note:""},
+{n:"Canva Magic Studio",d:"Desain slide, infografis, dan media ajar langsung dari teks perintah.",c:["media"],j:["PAUD","SD","SMP","SMA"],h:"Gratis",s:1,bi:2,hp:true,l:false,u:"https://canva.com",note:"Fitur Pro gratis untuk guru terverifikasi (Canva for Education)"},
+{n:"Gamma",d:"Kerangka teks berubah jadi presentasi profesional dalam satu perintah.",c:["media"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://gamma.app",note:""},
+{n:"Microsoft Sway",d:"Dokumen web dinamis dan buletin interaktif tanpa kerumitan desain.",c:["media"],j:["SD","SMP","SMA"],h:"Gratis",s:1,bi:2,hp:true,l:false,u:"https://sway.office.com",note:""},
+{n:"VistaCreate (Crello)",d:"Editor desain drag-and-drop dengan AI penghapus latar belakang foto.",c:["media"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://create.vista.com",note:""},
+{n:"Tome AI",d:"Dek presentasi naratif dengan ilustrasi generatif dalam sekali ketuk.",c:["media"],j:["SMA"],h:"Freemium",s:2,bi:1,hp:true,l:false,u:"https://tome.app",note:"Kredit gratis terbatas dan tidak diperbarui rutin"},
+{n:"Curipod",d:"Presentasi interaktif — siswa menjawab dari gawai, jawaban tampil di slide kelas.",c:["media","soal"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://curipod.com",note:""},
+{n:"SlidesAI",d:"Add-on Google Slides: teks materi panjang langsung tersusun jadi presentasi.",c:["media"],j:["SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://slidesai.io",note:"Gratis hanya 3 konversi per bulan"},
+{n:"Edpuzzle",d:"Sisipkan pertanyaan evaluasi di tengah video YouTube secara otomatis.",c:["media","soal"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://edpuzzle.com",note:""},
+{n:"MindMeister",d:"Peta pikiran kolaboratif dengan saran simpul AI untuk memecah topik rumit.",c:["media","bahan"],j:["SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://mindmeister.com",note:"Gratis maksimal 3 peta"},
+{n:"Quizizz AI",d:"Materi teks atau tautan web berubah jadi game kuis interaktif seketika.",c:["soal"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:false,u:"https://quizizz.com",note:""},
+{n:"Kahoot!",d:"Pembangkit kuis turnamen kelas dari topik materi yang dimasukkan.",c:["soal"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:false,u:"https://kahoot.com",note:""},
+{n:"Quizlet",d:"Flashcard raksasa dengan tutor obrolan Q-Chat untuk diskusi materi.",c:["soal"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:2,hp:true,l:false,u:"https://quizlet.com",note:"Q-Chat dibatasi sesi pada akun gratis"},
+{n:"Eduaide.ai",d:"100+ jenis keluaran pedagogis, dari rencana pelajaran hingga strategi intervensi.",c:["bahan","soal"],j:["SD","SMP","SMA"],h:"Freemium",s:2,bi:1,hp:true,l:false,u:"https://eduaide.ai",note:""},
+{n:"EasyClass AI",d:"60+ instrumen: RPP, lembar mewarnai, surat rekomendasi, hingga grading.",c:["bahan","soal"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://easyclass.ai",note:"Gratis 5–10 penggunaan alat per hari"},
+{n:"Diffit",d:"Menyederhanakan level kosakata teks atau artikel sesuai kemampuan baca siswa.",c:["bahan"],j:["SD","SMP"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://web.diffit.me",note:""},
+{n:"NotebookLM",d:"Buku teks atau modul kurikulum jadi sumber yang bisa diajak tanya-jawab.",c:["bahan"],j:["SMA"],h:"Gratis",s:2,bi:2,hp:true,l:false,u:"https://notebooklm.google.com",note:""},
+{n:"Khanmigo",d:"Chatbot pedagogis yang menuntun siswa berpikir kritis, bukan memberi kunci jawaban.",c:["koreksi","bahan"],j:["SMP","SMA"],h:"Freemium",s:2,bi:1,hp:true,l:false,u:"https://khanacademy.org",note:"Ketersediaan di Indonesia perlu dicek — tergantung rollout wilayah"},
+{n:"Gradeasy.ai",d:"Kamera-ke-nilai: baca tulisan tangan siswa, skor sesuai rubrik, sinkron ke buku nilai.",c:["koreksi"],j:["SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://gradeasy.ai",note:"Jaga privasi: jangan unggah lembar jawaban beridentitas siswa tanpa izin"},
+{n:"Gradescope",d:"Pindai lembar jawaban massal, kelompokkan pola kesalahan untuk dinilai kolektif.",c:["koreksi"],j:["SMA"],h:"Freemium",s:3,bi:1,hp:false,l:false,u:"https://gradescope.com",note:"Butuh laptop — antarmuka kompleks"},
+{n:"Brisk Teaching",d:"Ekstensi AI di Google Docs untuk umpan balik dan rubrik penilaian esai.",c:["koreksi"],j:["SMP","SMA"],h:"Freemium",s:2,bi:1,hp:false,l:false,u:"https://briskteaching.com",note:"Butuh laptop — berjalan sebagai ekstensi browser"},
+{n:"OpenEduCat AI Report Card",d:"Nilai dan absensi berubah jadi narasi rapor personal per siswa.",c:["admin"],j:["PAUD","SD","SMP","SMA"],h:"Freemium",s:2,bi:1,hp:true,l:false,u:"https://openeducat.org",note:"Perlu pendaftaran ERP"},
+{n:"Report Card Wizard",d:"Poin-poin catatan guru berubah jadi komentar rapor deskriptif yang formal.",c:["admin"],j:["SD","SMP"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://reportcardwizard.com",note:"Skema kredit untuk generate"},
+{n:"Rubric Maker (Tech4Learning)",d:"Pembangun rubrik penilaian K-12 drag-and-drop, ekspor PDF gratis.",c:["koreksi"],j:["SD","SMP","SMA"],h:"Freemium",s:1,bi:1,hp:true,l:false,u:"https://rubric-maker.com",note:""},
+{n:"SchoolAI",d:"Ruang AI tertutup dan terpantau bagi siswa, sesuai batasan yang guru tetapkan.",c:["koreksi"],j:["SMP","SMA"],h:"Freemium",s:3,bi:1,hp:true,l:false,u:"https://schoolai.com",note:"Perlu waktu untuk setup awal"}
+];
+
+/* ============================================================
+   PERTANYAAN QUIZ — sumber: sheet "Pertanyaan Quiz (FINAL)"
+   ============================================================ */
+const QUESTIONS=[
+ {q:"Apa yang paling ingin Bapak/Ibu bantu dengan AI saat ini?",
+  opts:[["Membuat soal & penilaian","soal"],["Menyiapkan bahan ajar / RPP / modul","bahan"],["Media pembelajaran menarik","media"],["Administrasi & laporan (termasuk rapor)","admin"],["Koreksi & umpan balik siswa","koreksi"]],key:"cat"},
+ {q:"Seberapa akrab Bapak/Ibu dengan aplikasi AI?",
+  opts:[["Baru mulai / pernah dengar saja",1],["Sudah pernah pakai beberapa kali",2],["Sering pakai, ingin lebih dalam",3]],key:"level"},
+ {q:"Perangkat apa yang paling sering dipakai?",
+  opts:[["HP saja","hp"],["Laptop / komputer tersedia","pc"]],key:"device"},
+ {q:"Bapak/Ibu mengajar di jenjang apa?",
+  opts:[["PAUD / TK","PAUD"],["SD","SD"],["SMP","SMP"],["SMA / SMK","SMA"]],key:"jenjang"},
+ {q:"Untuk tools berbayar, posisi Bapak/Ibu?",
+  opts:[["Gratis saja","gratis"],["Tidak masalah freemium / berbayar","bebas"]],key:"budget"}
+];
+
+const answers={};
+const profile={};
+/* =====================================================
+   ENDPOINT DATA PESERTA (Google Apps Script)
+   Tempel URL Web App Apps Script kamu di antara tanda kutip.
+   Selama masih kosong, quiz tetap berjalan normal —
+   data hanya tidak terkirim ke Google Sheets.
+   ===================================================== */
+const FORM_ENDPOINT="";
+
+let step=0;
+const $quiz=document.getElementById('quiz');
+const $result=document.getElementById('result');
+const $hero=document.getElementById('hero');
+
+function startQuiz(){
+  step=0;
+  $hero.style.display='none';
+  $result.classList.remove('active');
+  $quiz.classList.add('active');
+  renderForm();
+  window.scrollTo({top:0});
+}
+
+function renderForm(){
+  $quiz.innerHTML=`
+    <div class="q-count mono">Sebelum mulai</div>
+    <h2 class="q-title">Kenalan dulu, ya</h2>
+    <div class="field">
+      <label for="f-nama">Nama lengkap</label>
+      <input id="f-nama" type="text" autocomplete="name" value="${profile.nama||''}">
+      <div class="f-err" id="e-nama">Nama lengkap wajib diisi.</div>
+    </div>
+    <div class="field">
+      <label for="f-instansi">Instansi / sekolah</label>
+      <input id="f-instansi" type="text" autocomplete="organization" value="${profile.instansi||''}">
+      <div class="f-err" id="e-instansi">Instansi atau sekolah wajib diisi.</div>
+    </div>
+    <div class="field">
+      <label for="f-email">Alamat email</label>
+      <input id="f-email" type="email" autocomplete="email" inputmode="email" value="${profile.email||''}">
+      <div class="f-err" id="e-email">Masukkan alamat email yang valid.</div>
+    </div>
+    <button class="btn-next" onclick="submitForm()">Lanjut ke pertanyaan <span aria-hidden="true">→</span></button>
+    <p class="consent">Data ini hanya dipakai MilihAI untuk mengirim info pelatihan dan pembaruan rekomendasi. Tidak dibagikan ke pihak lain.</p>
+    <button class="q-back" onclick="goHome()">← batal</button>
+  `;
+  window.scrollTo({top:0});
+}
+
+function submitForm(){
+  const nama=document.getElementById('f-nama');
+  const instansi=document.getElementById('f-instansi');
+  const email=document.getElementById('f-email');
+  let ok=true;
+  const check=(el,errId,valid)=>{
+    el.classList.toggle('err',!valid);
+    document.getElementById(errId).classList.toggle('show',!valid);
+    if(!valid)ok=false;
+  };
+  check(nama,'e-nama',nama.value.trim().length>=3);
+  check(instansi,'e-instansi',instansi.value.trim().length>=3);
+  check(email,'e-email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()));
+  if(!ok)return;
+
+  profile.nama=nama.value.trim();
+  profile.instansi=instansi.value.trim();
+  profile.email=email.value.trim();
+
+  if(FORM_ENDPOINT){
+    try{
+      fetch(FORM_ENDPOINT,{method:'POST',mode:'no-cors',
+        headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({...profile,waktu:new Date().toISOString()})});
+    }catch(e){/* gagal kirim tidak boleh menghalangi quiz */}
+  }
+  renderStep();
+}
+
+function renderStep(){
+  const Q=QUESTIONS[step];
+  const dots=QUESTIONS.map((_,i)=>`<span class="p-dot${i<step?' done':''}"></span>`).join('');
+  $quiz.innerHTML=`
+    <div class="progress" aria-label="Progres: pertanyaan ${step+1} dari ${QUESTIONS.length}">${dots}</div>
+    <div class="q-count mono">Pertanyaan ${step+1} / ${QUESTIONS.length}</div>
+    <h2 class="q-title">${Q.q}</h2>
+    <div class="opts">
+      ${Q.opts.map((o,i)=>`<button class="opt" onclick="answer(${i})"><span class="key">${i+1}</span>${o[0]}</button>`).join('')}
+    </div>
+    ${step>0?'<button class="q-back" onclick="goBack()">← kembali</button>':'<button class="q-back" onclick="goHome()">← batal</button>'}
+  `;
+  window.scrollTo({top:0});
+}
+
+function answer(i){
+  const Q=QUESTIONS[step];
+  answers[Q.key]=Q.opts[i][1];
+  step++;
+  if(step<QUESTIONS.length){renderStep()}else{showResult()}
+}
+function goBack(){step--;renderStep()}
+function goHome(){$quiz.classList.remove('active');$hero.style.display='flex';window.scrollTo({top:0})}
+
+/* ============================================================
+   MESIN REKOMENDASI — sesuai logika template
+   P1 cat: penyaring keras | P2 level: penyaring keras
+   P3 device: penyaring keras | P4 jenjang: pengurut
+   P5 budget: penyaring lunak
+   Tie-breaker: BI penuh > sebagian; lokal +; maks 3 hasil
+   ============================================================ */
+function recommend(){
+  /* Penyaring keras: kategori (P1), level (P2), perangkat (P3) */
+  const ranked=TOOLS.filter(t=>
+    t.c.includes(answers.cat) &&
+    t.s<=answers.level &&
+    (answers.device!=='hp'||t.hp)
+  );
+  /* Pengurut: jenjang (P4), BI, lokal, anggaran (P5), kategori utama */
+  ranked.forEach(t=>{
+    let score=0;
+    if(t.j.includes(answers.jenjang))score+=3;   /* jenjang cocok naik peringkat */
+    if(t.bi===2)score+=2;                        /* Bahasa Indonesia penuh */
+    if(t.l)score+=1.5;                           /* lokal Indonesia */
+    if(answers.budget==='gratis'&&t.h==='Gratis')score+=2.5;
+    if(t.c[0]===answers.cat)score+=1;            /* kategori utama, bukan sekunder */
+    t._s=score;
+  });
+  ranked.sort((a,b)=>b._s-a._s);
+  return ranked.slice(0,3);
+}
+
+const CAT_LABEL={soal:"membuat soal & penilaian",bahan:"menyiapkan bahan ajar",media:"media pembelajaran",admin:"administrasi & laporan",koreksi:"koreksi & umpan balik siswa"};
+
+function showResult(){
+  const recs=recommend();
+  $quiz.classList.remove('active');
+  $result.classList.add('active');
+
+  let cards='';
+  if(recs.length===0){
+    cards=`<div class="r-empty">Kombinasi kebutuhan ini memang masih langka pilihannya — terutama untuk pemula yang hanya memakai HP. Ini kejujuran kami, bukan kegagalan quiz. Coba longgarkan salah satu jawaban, atau tanyakan langsung lewat Instagram kami di bawah.</div>`;
+  }else{
+    cards=recs.map((t,i)=>{
+      const tags=[
+        `<span class="tag">${t.h}</span>`,
+        `<span class="tag">${t.s===1?'Ramah pemula':t.s===2?'Level menengah':'Level mahir'}</span>`,
+        `<span class="tag">${t.bi===2?'Bahasa Indonesia penuh':'Antarmuka Inggris'}</span>`,
+        t.hp?`<span class="tag">Bisa di HP</span>`:`<span class="tag warn">Butuh laptop</span>`,
+        t.note?`<span class="tag warn">${t.note}</span>`:''
+      ].join('');
+      return `<div class="card${i===0?' top':''}">
+        <div class="rank"><span class="r-d"></span>${i===0?'Rekomendasi utama':'Alternatif '+i}</div>
+        <h3>${t.n}${t.l?'<span class="badge">🇮🇩 Lokal</span>':''}</h3>
+        <p class="desc">${t.d}</p>
+        <div class="tags">${tags}</div>
+        <a class="go" href="${t.u}" target="_blank" rel="noopener">Buka ${t.n} →</a>
+      </div>`;
+    }).join('');
+    if(recs.length<2){
+      cards+=`<div class="r-empty">Untuk kebutuhan ini, pilihan yang lolos saringan kami memang masih terbatas — lebih baik sedikit tapi jujur daripada panjang tapi asal.</div>`;
+    }
+  }
+
+  $result.innerHTML=`
+    <div class="r-eyebrow mono">hasil untuk kebutuhan: ${CAT_LABEL[answers.cat]}</div>
+    <h2 class="r-title">Ini pilihan yang tepat${profile.nama?' untuk '+profile.nama.split(' ')[0]:' untukmu'}<span class="dot">.</span></h2>
+    <p class="r-sub">Disaring dari 36 tools terkurasi — bukan semua yang ada, hanya yang layak.</p>
+    ${cards}
+    <div class="wise">
+      <strong>Pakai dengan bijak</strong>
+      AI adalah asisten, bukan pengganti penalaran. Periksa kembali setiap hasilnya sebelum dipakai di kelas, dan jangan unggah data pribadi siswa (nama, nilai, foto lembar jawaban beridentitas) ke platform mana pun tanpa izin.
+    </div>
+    <div class="cta">
+      <strong class="mono">Ingin pelatihan langsung?</strong>
+      <p>MilihAI lahir dari ruang-ruang training bersama ribuan guru. Untuk sesi pelatihan AI di sekolah atau instansi Bapak/Ibu, sapa kami di Instagram.</p>
+      <a href="https://instagram.com/milihai.id" target="_blank" rel="noopener">Hubungi @milihai.id →</a>
+    </div>
+    <button class="r-again" onclick="startQuiz()">↻ Ulangi quiz</button>
+  `;
+  window.scrollTo({top:0});
+}
+</script>
+</body>
+</html>
